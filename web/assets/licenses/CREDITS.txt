@@ -24,3 +24,8 @@ Original procedural penguin/camel, adult mutant silhouettes, undergrowth/berry/f
 
 Low-quality painted foliage textures:
 assets/tex/normaltree-painted.png and pine-painted.png are modified from the bundled licensed tree leaf textures. Original tree geometry is unchanged. Small alpha-mask gaps are closed and colors muted for the Low painted variant. The original model/texture attribution and license above still apply.
+
+ANIMATION (standing, walk and run)
+Standing, walk and run clips are derived from the Quaternius Universal Animation Library (standard free version), CC0 1.0 Universal - https://quaternius.itch.io/universal-animation-library (author: https://quaternius.com). CC0 requires no credit; given here for completeness.
+Spine, head and arm motion for the walk and run is derived from the CMU Graphics Lab Motion Capture Database (trials 08_01 walk and 09_01 run), http://mocap.cs.cmu.edu, via the BVH conversion by Bruce Hahne (cgspeed). CMU terms: free for all uses, may be included in commercially sold products, may not be resold directly even in converted form. No mocap data files ship with this build; only values derived from them.
+The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.

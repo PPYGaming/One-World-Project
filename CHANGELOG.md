@@ -1,3 +1,11 @@
+## 1.3.57, standing/walk/run animation update
+
+- Idle, Walk and Run clips replaced with the reviewed source from Smiley's side (`oneworld-animations-final.patch`, applied to 3debc45). Animation tables and the Idle/Walk/Run branches of `web/assets/lib/AnimeCharacter.js` only; Punch, Slash, Chop, Death, Swim and Float are unchanged.
+- Garment/outfit, hair, skin and colour code untouched by the patch; start screen, loading screens, models and textures unchanged. `web/index.html` changed only in the version string and the CSP hash it requires.
+- Animation sources: Quaternius Universal Animation Library (CC0 1.0) for foot path, foot roll, pelvis bob and idle cycle; CMU Motion Capture Database 08_01 (walk) and 09_01 (run) for spine lean/twist, head and arm swing. CMU acknowledgment and attribution added to `web/assets/licenses/CREDITS.txt`.
+- Verified locally: patch applies to current main without conflict and matches the supplied file byte-for-byte; all nine clips build with finite values and unchanged durations; character renders and walk/run/idle play on both the boy and girl rigs with the leather garments attached; 176 bundled web files inside the APK are byte-identical to source; start screen loads with no script or CSP errors.
+- Not verified: physical Android install, phone performance, touch, audio, and how the loops read on real terrain at the game's own movement speed. Testing beta, not stable. Dress colour variants from the other pack are not in this version.
+
 ## 1.3.56, physical item and placement flow
 
 - Shared geometry for campfire, bedroll, workbench, furnace and anvil: placed object, held miniature and green/red placement preview. Recipe/inventory icons rendered from the same geometry. Torch icon rendered from the existing held torch.

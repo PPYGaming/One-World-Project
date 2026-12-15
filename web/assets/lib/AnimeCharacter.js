@@ -1,57 +1,148 @@
 import * as THREE from 'three';
 
-// Original animation curves for the CC0 VRoid HairSample rigs.
-// These are not retargeted third-party animation clips.
+// Animation curves for the CC0 VRoid HairSample rigs.
+// Walk and Run take their foot path and pelvis bob from the CC0 Quaternius Universal
+// Animation Library (Walk_Loop, Sprint_Loop) and their pelvis, spine, head and arm
+// motion from the CMU Graphics Lab Motion Capture Database (08_01 walk, 09_01 run),
+// resampled to one cycle and mapped joint by joint onto this rig. Other clips are original.
+const REF={
+  walk:{leg:0.830,n:32,drop:-0.082,give:0.025,lean:1.0,head:0.35,armk:1.3,yawk:0,rollk:0,azk:0.4,headyaw:0.6,qord:'zy',pin:1.0,shk:0.06,wristk:0.1,toek:0.12,
+    f:[0.3203,0.2762,0.2321,0.1879,0.1437,0.0995,0.0553,0.0119,-0.0288,-0.0662,-0.1009,-0.1333,-0.1645,-0.1958,-0.2288,-0.265,-0.3058,-0.3157,-0.3354,-0.3531,-0.3476,-0.3061,-0.2469,-0.1753,-0.0958,-0.0129,0.0677,0.142,0.2054,0.252,0.2868,0.3103,0.3203],
+    h:[-0.7669,-0.7629,-0.7625,-0.7661,-0.7728,-0.7821,-0.792,-0.7998,-0.8016,-0.7963,-0.7851,-0.7693,-0.751,-0.733,-0.7166,-0.7031,-0.6937,-0.6909,-0.687,-0.6714,-0.6397,-0.6076,-0.5835,-0.5694,-0.567,-0.5812,-0.6048,-0.6346,-0.6688,-0.7067,-0.7399,-0.762,-0.7669],
+    p:[0.4565,0.3807,0.2281,0.0756,-0.0002,-0.0001,-0.0001,-0.0093,-0.0467,-0.1147,-0.2002,-0.2955,-0.3928,-0.4822,-0.5563,-0.6075,-0.6283,-0.6227,-0.6382,-0.7189,-0.91,-1.1464,-1.3177,-1.4232,-1.4623,-1.332,-1.0343,-0.6504,-0.2611,0.0479,0.2704,0.4065,0.4565],
+    bob:[-0.00606,-0.00737,-0.00749,-0.00637,-0.00431,-0.00158,0.00134,0.00412,0.00643,0.00775,0.00787,0.00675,0.00468,0.00196,-0.00096,-0.00374,-0.00605,-0.00737,-0.00748,-0.00637,-0.0043,-0.00158,0.00135,0.00413,0.00643,0.00775,0.00786,0.00675,0.00468,0.00195,-0.00097,-0.00375,-0.00606],
+    a:[-0.4324,-0.4674,-0.4652,-0.4385,-0.3884,-0.3326,-0.2701,-0.1745,-0.0785,0.0043,0.0866,0.1694,0.2554,0.337,0.4031,0.4583,0.4795,0.4718,0.4371,0.3629,0.2907,0.2332,0.1863,0.1384,0.0901,0.0427,0.0022,-0.0441,-0.1068,-0.1924,-0.28,-0.3592,-0.4192],
+    az:[0.1036,0.1187,0.127,0.1271,0.1163,0.1072,0.098,0.0762,0.062,0.0464,0.0222,-0.0038,-0.0318,-0.0599,-0.0716,-0.0882,-0.097,-0.1228,-0.1392,-0.1401,-0.1387,-0.1311,-0.1081,-0.0816,-0.0528,-0.028,-0.0074,0.0158,0.0307,0.0447,0.0562,0.0696,0.0803],
+    e:[0.28,0.28,0.28,0.28,0.28,0.28,0.28,0.28,0.28,0.28,0.3502,0.4549,0.559,0.6527,0.7597,0.8525,0.9499,1.0355,1.0989,1.1499,1.1541,1.0883,0.9825,0.8442,0.6935,0.5426,0.387,0.28,0.28,0.28,0.28,0.28,0.28],
+    l:[0.0093,0.0076,-0.0016,-0.0011,0,0.0051,0.015,0.0111,0.0066,-0.0021,-0.0002,-0.0025,-0.0117,0.0003,0.0072,0.009,0.0064,0.0005,-0.0017,-0.0108,-0.0065,-0.0013,-0.0021,-0.0099,-0.0182,-0.0241,-0.027,-0.0197,-0.012,-0.0015,0.0064,0.0063,0.0035],
+    tw:[-0.3061,-0.3147,-0.3162,-0.3056,-0.2837,-0.2897,-0.2704,-0.2297,-0.1872,-0.1566,-0.1292,-0.1091,-0.0792,-0.0561,-0.0222,0.0041,0.0272,0.0225,0.0155,0.0041,-0.0128,-0.0287,-0.0555,-0.0818,-0.094,-0.1142,-0.1386,-0.1708,-0.2003,-0.2198,-0.2384,-0.2635,-0.2812],
+    yw:[0.2191,0.2242,0.2185,0.2058,0.1829,0.1954,0.199,0.1785,0.1486,0.1207,0.0938,0.0648,0.0265,-0.0087,-0.0556,-0.0884,-0.113,-0.1049,-0.0884,-0.0631,-0.0408,-0.0359,-0.0303,-0.014,-0.0047,0.0136,0.0385,0.0717,0.1066,0.1408,0.1718,0.201,0.2263],
+    rl:[-0.111,-0.1165,-0.1019,-0.0731,-0.0328,-0.0116,0.0125,0.0238,0.0276,0.0294,0.0399,0.0529,0.0565,0.0591,0.0663,0.0736,0.0842,0.0848,0.0706,0.03,0.0207,-0.0037,-0.0335,-0.0381,-0.0446,-0.0578,-0.0599,-0.0758,-0.0861,-0.0901,-0.1017,-0.1096,-0.1245],
+    hp:[0.0653,0.052,0.0467,0.0745,0.0669,0.0611,0.0644,0.0776,0.0918,0.1046,0.1115,0.1108,0.1081,0.0954,0.0827,0.0679,0.0606,0.0455,0.0337,0.026,0.0147,0.0052,0.0214,0.0417,0.0645,0.0885,0.0983,0.095,0.0917,0.0877,0.0836,0.0778,0.0752],
+    hy:[-0.1093,-0.1076,-0.1031,-0.043,-0.0383,-0.039,-0.0613,-0.0692,-0.0725,-0.0811,-0.0764,-0.067,-0.0535,-0.0353,-0.0135,-0.0078,-0.0057,0,-0.0234,-0.047,-0.0619,-0.0634,-0.0468,-0.0442,-0.0475,-0.0569,-0.059,-0.0616,-0.071,-0.0836,-0.0964,-0.0964,-0.1011]},
+  run:{leg:0.830,n:32,drop:-0.102,give:0.025,lean:1.55,head:0.22,armk:1.3,yawk:0,rollk:0,azk:0.4,headyaw:0.6,qord:'zy',pin:1.0,shk:0.06,wristk:0.1,toek:0.12,
+    f:[0.4129,0.38,0.3444,0.3273,0.3099,0.2784,0.2364,0.0993,-0.0259,-0.1607,-0.3026,-0.3463,-0.3834,-0.4235,-0.446,-0.4394,-0.4277,-0.4072,-0.3835,-0.3476,-0.3091,-0.2523,-0.1963,-0.127,-0.0573,0.0141,0.1077,0.1885,0.282,0.3417,0.3982,0.4094,0.4129],
+    h:[-0.6812,-0.7118,-0.7374,-0.7477,-0.7574,-0.7507,-0.7027,-0.7011,-0.6538,-0.7055,-0.684,-0.6714,-0.645,-0.5858,-0.51,-0.4773,-0.4414,-0.4171,-0.3902,-0.3664,-0.338,-0.3234,-0.2968,-0.3324,-0.3442,-0.4145,-0.4562,-0.5253,-0.5628,-0.604,-0.6249,-0.6591,-0.6812],
+    p:[0.3953,0.4305,0.466,0.4724,0.479,0.156,-0.1673,-0.3161,-0.4651,-0.5642,-0.6634,-0.8358,-1.0082,-1.2329,-1.4574,-1.5388,-1.6202,-1.6617,-1.7032,-1.7181,-1.7329,-1.7177,-1.7026,-1.5644,-1.4246,-1.1562,-0.886,-0.5978,-0.3092,-0.0739,0.1621,0.2788,0.3953],
+    bob:[0.02356,0.01923,0.01489,0.00588,-0.00314,-0.01515,-0.02716,-0.03022,-0.03328,-0.02595,-0.01862,-0.00343,0.01177,0.01901,0.02626,0.02493,0.0236,0.01924,0.01487,0.00583,-0.0032,-0.01523,-0.02726,-0.03029,-0.03332,-0.02598,-0.01863,-0.00345,0.01172,0.01894,0.02617,0.02486,0.02356],
+    a:[-0.2002,0.0235,0.2007,0.2775,0.3196,0.3261,0.305,0.2294,0.1101,0.0023,-0.1284,-0.2752,-0.3661,-0.427,-0.4787,-0.5147,-0.513,-0.4513,-0.3473,-0.196,0.0125,0.2087,0.3157,0.3744,0.4062,0.4098,0.3734,0.2813,0.1667,0.0481,-0.0617,-0.1758,-0.2556],
+    az:[0.09,0.0822,0.0674,0.0406,-0.0083,-0.071,-0.1269,-0.159,-0.1646,-0.157,-0.1347,-0.0957,-0.0611,-0.0247,0.0336,0.0919,0.1327,0.1536,0.1434,0.11,0.0733,0.052,0.0554,0.0535,0.0391,0.0096,-0.0168,-0.0429,-0.0591,-0.0649,-0.0484,-0.0134,0.0202],
+    e:[1.3582,1.3715,1.38,1.418,1.4599,1.4955,1.5078,1.4993,1.4471,1.3578,1.2791,1.2328,1.2252,1.2497,1.2763,1.3017,1.3326,1.3368,1.3384,1.36,1.376,1.3844,1.4301,1.4832,1.5366,1.5774,1.5804,1.5515,1.4887,1.4093,1.3148,1.2503,1.2378],
+    l:[0.2166,0.2337,0.2687,0.2483,0.2434,0.2194,0.2145,0.2221,0.2425,0.2299,0.246,0.2706,0.2614,0.2211,0.2127,0.1841,0.1759,0.1978,0.1924,0.1871,0.2147,0.2305,0.2188,0.1953,0.1771,0.1124,0.1417,0.165,0.171,0.1382,0.1613,0.1577,0.1818],
+    tw:[0.0097,0.0483,0.0831,0.1788,0.2698,0.2727,0.2613,0.2557,0.2312,0.1892,0.1032,0.0908,0.0498,-0.0961,-0.1001,-0.1006,-0.1086,-0.0711,-0.0673,0.0068,-0.016,0.0086,0.0981,0.1914,0.2019,0.1811,0.1659,0.1418,0.0881,0.0797,0.0496,0.0289,-0.0378],
+    yw:[-0.0254,-0.0358,-0.0375,-0.0612,-0.0784,-0.0474,-0.0247,-0.0201,0.0112,0.0412,0.078,0.0769,0.0445,0.1067,0.0624,0.0269,0.0173,-0.0146,-0.008,-0.0556,-0.0163,-0.0004,-0.0145,-0.0369,-0.0106,0.0294,0.0515,0.0732,0.121,0.112,0.1116,0.0867,0.0859],
+    rl:[-0.0793,-0.0087,0.006,0.0328,0.0371,0.0367,0.0628,0.1144,0.0881,0.0317,-0.0119,-0.0761,-0.0821,-0.103,-0.0958,-0.0883,-0.1007,-0.1144,-0.0898,-0.0608,0.0309,0.0086,0.0386,0.0437,0.0292,0.0383,0.0711,0.0736,0.0376,0.016,-0.1075,-0.1108,-0.1246],
+    hp:[-0.0449,-0.0683,-0.0799,-0.0571,-0.0584,-0.0417,-0.0409,-0.0623,-0.0753,-0.0514,-0.0415,-0.0654,-0.0323,0.0095,0.0184,0.0219,0.0173,-0.0232,-0.0398,-0.0164,-0.0467,-0.0628,-0.0398,-0.0384,-0.0316,-0.0113,-0.025,-0.0389,-0.0467,-0.0272,-0.0411,-0.0656,-0.0623],
+    hy:[0.0119,-0.052,-0.1099,-0.1585,-0.1993,-0.1952,-0.1801,-0.163,-0.1624,-0.1455,-0.1146,-0.1293,-0.0676,-0.0041,0.0228,0.0446,0.0471,0.0344,0.0198,0.0018,0.012,-0.0191,-0.078,-0.1139,-0.1263,-0.1319,-0.1376,-0.1352,-0.1303,-0.1149,-0.1283,-0.0914,-0.0567]}
+,
+  idle:{leg:0.830,n:32,give:-0.042,drop:-0.049,
+    f:[0.0001,-0.0001,-0.0002,-0.0002,-0,0.0002,0.0005,0.0008,0.0009,0.0009,0.0006,0.0003,-0.0001,-0.0005,-0.0009,-0.0013,-0.0016,-0.0018,-0.0019,-0.0017,-0.0014,-0.0008,-0.0003,0.0003,0.0008,0.0011,0.0013,0.0013,0.0012,0.001,0.0008,0.0005,0.0001],
+    h:[-0.774,-0.7736,-0.7726,-0.7713,-0.7697,-0.7682,-0.7669,-0.7659,-0.7655,-0.7658,-0.7668,-0.7681,-0.7696,-0.7711,-0.7725,-0.7735,-0.774,-0.7738,-0.7729,-0.7716,-0.7701,-0.7685,-0.7671,-0.7661,-0.7656,-0.7657,-0.7665,-0.7678,-0.7693,-0.7708,-0.7722,-0.7734,-0.774],
+    p:[-0,-0,-0,-0,0,-0,-0,-0,0,0,-0,-0,0,0,0,0,0,-0,0,-0,0,-0,0,0,-0,0,0,-0,0,0,0,0,-0],
+    bob:[0.0042,0.00378,0.0028,0.00143,-0.0001,-0.00163,-0.00296,-0.00391,-0.0043,-0.00399,-0.00308,-0.00177,-0.00025,0.0013,0.00267,0.00371,0.00417,0.00393,0.00304,0.00175,0.00023,-0.00131,-0.0027,-0.00375,-0.00428,-0.0041,-0.00331,-0.00207,-0.00058,0.00097,0.00241,0.00352,0.0042],
+    a:[-0.3223,-0.3014,-0.2767,-0.2534,-0.2357,-0.2258,-0.2233,-0.2281,-0.2398,-0.2576,-0.2788,-0.3001,-0.3182,-0.3301,-0.3342,-0.331,-0.3197,-0.3009,-0.2778,-0.2556,-0.2393,-0.2299,-0.2275,-0.2317,-0.2422,-0.2586,-0.2781,-0.298,-0.3147,-0.3253,-0.3295,-0.3267,-0.3223],
+    e:[0.5683,0.5563,0.542,0.5271,0.5134,0.5027,0.4969,0.4975,0.5044,0.5159,0.5301,0.545,0.5589,0.57,0.5764,0.5767,0.5702,0.5592,0.5452,0.5302,0.5161,0.5046,0.4976,0.4968,0.5024,0.5132,0.5269,0.5418,0.5561,0.5679,0.5756,0.5771,0.5683],
+    l:[-0.0109,-0.0147,-0.0169,-0.0162,-0.0123,-0.0061,0.0012,0.0082,0.0137,0.0164,0.0163,0.0144,0.0108,0.0061,0.0005,-0.0051,-0.0103,-0.0145,-0.0169,-0.0169,-0.0133,-0.0073,-0,0.0072,0.0132,0.0165,0.0169,0.0151,0.0117,0.0069,0.0014,-0.0044,-0.0109],
+    hd:[0.0202,0.0055,-0.01,-0.0235,-0.0332,-0.0379,-0.0373,-0.0307,-0.0194,-0.0063,0.0069,0.0192,0.0294,0.0361,0.0377,0.0333,0.0229,0.0088,-0.0067,-0.021,-0.0314,-0.0374,-0.0379,-0.0326,-0.022,-0.0091,0.0041,0.0167,0.0275,0.035,0.0379,0.0347,0.0202] }
+};
 export function animeClips(root){
   const clips=[];
   const names=['Idle','Run','Walk','Punch','Slash','Chop','Death','Swim','Float'];
   const bones=[];root.traverse(b=>{if(b.isBone) bones.push(b);});
   const rig=Object.fromEntries(bones.map(b=>[b.name,b]));
   names.forEach(name=>{
-    const duration= name==='Death'?1.1 : /Slash|Chop|Punch/.test(name)?0.48 : name==='Run'?0.65 : name==='Walk'?1.1 : name==='Swim'?1.4 : 2.4;
+    const duration= name==='Death'?1.1 : /Slash|Chop|Punch/.test(name)?0.48 : name==='Run'?0.65 : name==='Walk'?1.1 : name==='Swim'?1.4 : name==='Idle'?4.0 : 2.4;
     const tracks=[]; const samples=33;
     bones.forEach(b=>{
       if(!/^J_Bip_[CLR]_/.test(b.name))return;
       const values=[];const times=[];
       for(let i=0;i<samples;i++){
-        const u=i/(samples-1),a=u*Math.PI*2;let x=0,y=0,z=0;
+        const u=i/(samples-1),a=u*Math.PI*2;let x=0,y=0,z=0,qo=null;
         const left=b.name.includes('_L_'),right=b.name.includes('_R_'),sgn=left?1:-1;
         if(b.name.endsWith('UpperArm'))z=sgn*1.34;
         if(b.name.endsWith('LowerArm'))y=-sgn*0.12;
         if(/_(Index|Middle|Ring|Little)[123]$/.test(b.name))z=sgn*0.17;
         if(name==='Idle'){
-          if(b.name.endsWith('Chest'))x=Math.sin(a)*0.012;
-          if(b.name.endsWith('Head'))y=Math.sin(a)*0.015;
+          // Standing loop sampled from the CC0 Quaternius idle cycle.
+          const R=REF.idle;
+          const qq=u*R.n,i0=Math.floor(qq)%R.n,i1=(i0+1)%R.n,ff=qq-Math.floor(qq);
+          const tb=k=>{const z=R[k];return z[i0]+(z[i1]-z[i0])*ff;};
+          if(/(UpperLeg|LowerLeg|Foot)$/.test(b.name)){
+            const thigh=rig['J_Bip_'+(left?'L':'R')+'_LowerLeg'];
+            const shin=rig['J_Bip_'+(left?'L':'R')+'_Foot'];
+            const l1=thigh?thigh.position.length():.39,l2=shin?shin.position.length():.46;
+            const scale=(l1+l2)/R.leg,fy=(tb('h')+R.give)*scale,fz=tb('f')*scale;
+            const d=Math.min(l1+l2-.002,Math.hypot(fy,fz));
+            const hip=Math.atan2(fz,-fy)+Math.acos(THREE.MathUtils.clamp((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1));
+            const knee=-Math.min(Math.acos(THREE.MathUtils.clamp((d*d-l1*l1-l2*l2)/(2*l1*l2),-1,1)),2.27);
+            if(b.name.endsWith('UpperLeg'))x=hip;
+            if(b.name.endsWith('LowerLeg'))x=knee;
+            if(b.name.endsWith('Foot'))x=tb('p')-hip-knee;
+          }
+          if(b.name.endsWith('UpperArm')){x=tb('a');z=sgn*(1.30+0.05);}
+          // Relaxed hand: fingers curl more at the knuckle than the tip, thumb closes
+          // toward the fingers instead of lying flat. Measured: +z on the left fingers
+          // moves the tip toward the palm.
+          if(/_(Index|Middle|Ring|Little)1$/.test(b.name))z=sgn*0.32;
+          if(/_(Index|Middle|Ring|Little)2$/.test(b.name))z=sgn*0.46;
+          if(/_(Index|Middle|Ring|Little)3$/.test(b.name))z=sgn*0.26;
+          if(/_Thumb1$/.test(b.name)){z=sgn*0.20;y=-sgn*0.10;}
+          if(/_Thumb2$/.test(b.name))z=sgn*0.26;
+          if(/_Thumb3$/.test(b.name))z=sgn*0.16;
+          if(/_Hand$/.test(b.name))z=sgn*0.06;
+          if(b.name.endsWith('LowerArm'))y=-sgn*tb('e');
+          // Breathing is the movement he wants to read: ribcage lifts and settles,
+          // shoulders rise with it, head drifts a beat behind.
+          if(b.name.endsWith('Spine')){x=-tb('l')*.55-Math.sin(a)*0.006;z=Math.sin(a)*0.005;}
+          if(b.name.endsWith('Chest'))x=-tb('l')*.45+Math.sin(a)*0.055;
+          if(b.name.endsWith('UpperChest'))x=Math.sin(a)*0.035;
+          if(b.name.endsWith('Shoulder'))z=-sgn*Math.sin(a)*0.072;
+          if(b.name.endsWith('Head')){x=tb('l')-tb('hd')*.5-Math.sin(a-0.6)*0.006;y=Math.sin(a*0.5)*0.020;}
         }
         if(name==='Run'||name==='Walk'){
-          const t=(left?0:Math.PI)+a,amp=name==='Run'?0.72:0.36;
-          // A planted backstroke followed by a clear, bent-knee recovery.
-          // Solve the two leg segments to an ankle path instead of coupling
-          // knee flex to the thigh sine (which lifted both soles mid-stride).
+          const R=name==='Run'?REF.run:REF.walk;
+          const phase=(u+(left?0:.5))%1;
+          const tb=(k,lag)=>{const q=(((phase-(lag||0))%1)+1)%1*R.n,i0=Math.floor(q)%R.n,i1=(i0+1)%R.n,ff=q-Math.floor(q),a=R[k];return a[i0]+(a[i1]-a[i0])*ff;};
+          const lean=tb('l')*R.lean, yaw=tb('yw')*R.yawk, roll=tb('rl')*R.rollk;
           if(/(UpperLeg|LowerLeg|Foot)$/.test(b.name)){
-          const phase=((u+(left?0:.5))%1),run=name==='Run';
-          const stride=run?.42:.24,stance=phase<.5;
-          const progress=stance?phase*2:(phase-.5)*2;
-          const forward=stance?stride*(1-2*progress):-stride*Math.cos(progress*Math.PI);
-          const height=-(run?.88:.88)+(stance?0:Math.sin(progress*Math.PI)*(run?.29:.12));
           const thigh=rig['J_Bip_'+(left?'L':'R')+'_LowerLeg'];
           const shin=rig['J_Bip_'+(left?'L':'R')+'_Foot'];
           const l1=thigh?thigh.position.length():.39,l2=shin?shin.position.length():.46;
-          // Paths above are in normalized survivor metres; source bones are
-          // rescaled by normSkinnedChar. Keep this ratio local to the rig.
-          const scale=(l1+l2)/.94,fy=height*scale,fz=forward*scale;
+          // Foot path and foot roll from the CC0 cycle; the two-bone solve is unchanged.
+          const scale=(l1+l2)/R.leg,fy=(tb('h')+R.give)*scale,fz=tb('f')*scale;
           const d=Math.min(l1+l2-.002,Math.hypot(fy,fz));
           const hip=Math.atan2(fz,-fy)+Math.acos(THREE.MathUtils.clamp((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1));
-          const knee=-Math.acos(THREE.MathUtils.clamp((d*d-l1*l1-l2*l2)/(2*l1*l2),-1,1));
-          if(b.name.endsWith('UpperLeg'))x=hip;
-          if(b.name.endsWith('LowerLeg'))x=knee;
-          if(b.name.endsWith('Foot'))x=-hip-knee+(stance?Math.sin(progress*Math.PI)*.08:-.08);
+          const knee=-Math.min(Math.max(Math.acos(THREE.MathUtils.clamp((d*d-l1*l1-l2*l2)/(2*l1*l2),-1,1)),0.0),2.27);
+          if(b.name.endsWith('UpperLeg')){
+            // Point the thigh along the same world direction the pelvis-frame solve asked for,
+            // so pelvis rotation no longer swings the planted foot sideways.
+            const X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0),Z=new THREE.Vector3(0,0,1);
+            const qa=new THREE.Quaternion().setFromAxisAngle(Z,-roll)
+              .multiply(new THREE.Quaternion().setFromAxisAngle(Y,-yaw));
+            const stF=(name==='Run')?0.44:0.59;
+            const swm=phase>stF?Math.sin(Math.PI*(phase-stF)/(1-stF)):0;
+            qo=qa.multiply(new THREE.Quaternion().setFromAxisAngle(Z,sgn*(-0.1+0.04*swm))).multiply(new THREE.Quaternion().setFromAxisAngle(X,hip));
           }
-          if(b.name.endsWith('UpperArm')){x=-Math.sin(t)*amp*.78;z=sgn*1.30;}
-          if(b.name.endsWith('LowerArm')){y=-sgn*(name==='Run'?(.95+.12*Math.sin(t)):(.3+.08*Math.sin(t)));z=0;}
-          if(b.name.endsWith('Head')){y=Math.sin(a)*.025;x=Math.sin(a*2)*.012;}
-          if(b.name.endsWith('Spine')){x=name==='Run'?.055:0;y=Math.sin(a)*.045;z=Math.cos(a)*.008;}
-          if(b.name.endsWith('Hips'))z=Math.cos(a)*.006;
+          if(b.name.endsWith('LowerLeg'))x=knee;
+          if(b.name.endsWith('Foot'))x=tb('p')*R.lean-hip-knee;
+          }
+          if(b.name.endsWith('UpperArm')){x=tb('a')*R.armk;z=sgn*(1.30-0.0);}
+          if(b.name.endsWith('LowerArm')){const ea=R['e'];let em=0;for(let q=0;q<ea.length;q++)em+=ea[q];em/=ea.length;y=-sgn*(em+1.25*(tb('e',.06)-em));z=sgn*0.0;}
+          if(/_(Index|Middle|Ring|Little)1$/.test(b.name))z=sgn*0.32*1.0;
+          if(/_(Index|Middle|Ring|Little)2$/.test(b.name))z=sgn*0.46*1.0;
+          if(/_(Index|Middle|Ring|Little)3$/.test(b.name))z=sgn*0.26*1.0;
+          if(/_Thumb1$/.test(b.name)){z=sgn*0.20;y=-sgn*0.10;}
+          if(/_Thumb2$/.test(b.name))z=sgn*0.26;
+          if(/_Thumb3$/.test(b.name))z=sgn*0.16;
+          if(/_Hand$/.test(b.name))z=sgn*0.06;
+          if(b.name.endsWith('Spine')){x=-lean*.55;y=tb('tw')*.25;}
+          if(b.name.endsWith('Chest')){x=-lean*.45;y=tb('tw')*.30;}
+          if(b.name.endsWith('Neck'))y=tb('tw')*.05;
+          if(b.name.endsWith('Head')){x=lean*.30-tb('hp',.05)*R.head;y=tb('hy',.05)*R.headyaw*0.5;}
+          if(b.name.endsWith('Shoulder')){z=sgn*tb('a',.08)*R.shk;}
+          if(b.name.endsWith('Hand')){x=-tb('a',.12)*R.wristk;}
+          if(b.name.endsWith('ToeBase')){x=R.toek*Math.max(0,-tb('p',.02));}
+          if(b.name.endsWith('Hips')){y=yaw;z=roll;}
         }
         if(name==='Float'){
           if(b.name.endsWith('UpperArm')){z=sgn*.08;x=Math.sin(a)*.025;}
@@ -90,14 +181,27 @@ export function animeClips(root){
           if(b.name.endsWith('UpperLeg'))x=u*0.4;
           if(b.name.endsWith('Head'))x=u*0.5;
         }
-        const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z));values.push(q.x,q.y,q.z,q.w);times.push(u*duration);
+        const q=qo||new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z));qo=null;values.push(q.x,q.y,q.z,q.w);times.push(u*duration);
       }
       tracks.push(new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,values));
+      if(b.name==='J_Bip_C_Hips'&&name==='Idle'){
+        const R=REF.idle,pos=[],tt=[];
+        for(let i=0;i<samples;i++){const q=(i/(samples-1))*R.n,i0=Math.floor(q)%R.n,i1=(i0+1)%R.n,ff=q-Math.floor(q);
+          tt.push(i/(samples-1)*duration);
+          pos.push(b.position.x+0.003*Math.sin(i/(samples-1)*Math.PI*2),b.position.y+R.drop+(R.bob[i0]+(R.bob[i1]-R.bob[i0])*ff),b.position.z);}
+        tracks.push(new THREE.VectorKeyframeTrack(b.name+'.position',tt,pos));
+      }
       if(b.name==='J_Bip_C_Hips'&&(name==='Run'||name==='Walk')){
-        // Keep a flexed stance within reach; the unchanged sole-support pass
-        // still makes the final terrain contact correction. No root motion.
-        const y=b.position.y-(name==='Run'?.085:.09);
-        tracks.push(new THREE.VectorKeyframeTrack(b.name+'.position',[0,duration],[b.position.x,y,b.position.z,b.position.x,y,b.position.z]));
+        // Pelvis height follows the reference bob; the sole-support pass still
+        // makes the final terrain contact correction. No root motion.
+        const R=name==='Run'?REF.run:REF.walk;
+        const tl=rig.J_Bip_L_LowerLeg,ft=rig.J_Bip_L_Foot;
+        const sc=(tl&&ft)?(tl.position.length()+ft.position.length())/R.leg:1;
+        const pos=[],tt=[];
+        for(let i=0;i<samples;i++){const q=(i/(samples-1))*R.n,i0=Math.floor(q)%R.n,i1=(i0+1)%R.n,ff=q-Math.floor(q);
+          tt.push(i/(samples-1)*duration);
+          pos.push(b.position.x,b.position.y+R.drop-R.give+(R.bob[i0]+(R.bob[i1]-R.bob[i0])*ff)*sc,b.position.z);}
+        tracks.push(new THREE.VectorKeyframeTrack(b.name+'.position',tt,pos));
       }
     });
     clips.push(new THREE.AnimationClip(name,duration,tracks));

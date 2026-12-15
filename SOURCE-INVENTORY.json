@@ -7,8 +7,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "size": 56469,
-      "sha256": "4452998fa25291db48bca40774afd7dd00d2b5c9547f72a7ab3a4927f895aeee"
+      "size": 57958,
+      "sha256": "47d9a94c1bc32d5cace1cfb8e457c7ecff18fabe0c662cd8d8e49b9ed2c92465"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -18,12 +18,12 @@
     {
       "path": "README.md",
       "size": 3804,
-      "sha256": "68a1fb4a80a4dbfb02d09b5c2064450a83b4d8eb0c317927102cc1b6646963af"
+      "sha256": "348584483d6a1f01f1e0efea14acb4d45d3f635578e6575766f39f7188530069"
     },
     {
       "path": "android/AndroidManifest.xml",
       "size": 918,
-      "sha256": "3f0131aaae1d6b6ee194bef85eff839c29312b02c3d288ede7643f2435b52033"
+      "sha256": "9ec7319a1531c3662449a122f23ad1311dcea95a14b4f1b72434085f2a223231"
     },
     {
       "path": "android/res/drawable/ic_face.png",
@@ -251,6 +251,11 @@
       "sha256": "55da1a3acb07b8f6180b83cd0aea0235657e1315ea5bf6c67b855daef8d5f88b"
     },
     {
+      "path": "docs/QA-1.3.57.md",
+      "size": 2814,
+      "sha256": "83308e5b321d3d71c2aaf42b21d645d44a0f8a9a636b621c69e4ccfc50520091"
+    },
+    {
       "path": "docs/QA-MENU-PRIVATE.md",
       "size": 4124,
       "sha256": "2de07ab8833f5d07a38d1a9c13cd7637871df35290404e07866af4ca92aace27"
@@ -292,8 +297,8 @@
     },
     {
       "path": "web/assets/lib/AnimeCharacter.js",
-      "size": 43364,
-      "sha256": "c9e3d1339d2ccd19ff1002b78fa308856465af162fa6a6351209851ce7c6eb97"
+      "size": 56835,
+      "sha256": "116e669e55bc576503e6ce9432a9131559056e846ca41d704f52909dc7ba1b03"
     },
     {
       "path": "web/assets/lib/AppLifecycle.js",
@@ -437,8 +442,8 @@
     },
     {
       "path": "web/assets/licenses/CREDITS.txt",
-      "size": 2658,
-      "sha256": "4e4a1c260120ace74ecd0b2594b26515fc8d4dca11264baf6a946788487a0abe"
+      "size": 3515,
+      "sha256": "1a310b046ee3dc2f0d800f365a733ed58de2bb60cf04b2e4ffce5df0a9b39505"
     },
     {
       "path": "web/assets/licenses/TITLE-WALLPAPER.txt",
@@ -1163,7 +1168,7 @@
     {
       "path": "web/index.html",
       "size": 418068,
-      "sha256": "32f7c4acaad2d99461610175cf2bc798258005e08775ddfc86071d35b93ef0c2"
+      "sha256": "c15879ea5880db675df09c92f10b1bb1e7d97f4ab740ff926981f40cb045334c"
     },
     {
       "path": "web/renderer-recovery.html",
